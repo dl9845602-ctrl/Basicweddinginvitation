@@ -23,6 +23,12 @@
   font-family: 'Padauk', sans-serif;
 }
 
+.font-lm-caps {
+  font-family: 'Latin Modern Roman Caps', 'Cinzel', 'Cormorant Garamond', Georgia, serif;
+  font-variant: small-caps;
+  letter-spacing: 0.12em;
+}
+
 @keyframes pulseHint {
   0%, 100% {
     opacity: 0.65;
