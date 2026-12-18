@@ -35,7 +35,6 @@ const GoldDivider = () => (
 
 export default function App() {
   const [isOpened, setIsOpened] = useState(false);
-  // 0: before open, 1: page 1 smooth fade in/out, 2: page 2 smooth fade in/out, 3: page 3+ main content
   const [introStage, setIntroStage] = useState(0);
   const [selectedPhoto, setSelectedPhoto] = useState(null);
   const [timeLeft, setTimeLeft] = useState({
@@ -45,31 +44,24 @@ export default function App() {
     secs: '00',
   });
 
-  // Smooth sequence for Page 1 (4.2s) & Page 2 (4.2s) after opening scroll
   useEffect(() => {
     if (!isOpened) return;
-
     setIntroStage(1);
-
     const t1 = setTimeout(() => {
       setIntroStage(2);
     }, 4200);
-
     const t2 = setTimeout(() => {
       setIntroStage(3);
       window.scrollTo({ top: 0, behavior: 'instant' });
     }, 8400);
-
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
     };
   }, [isOpened]);
 
-  // Countdown to May 1, 2027 08:30 AM
   useEffect(() => {
     const weddingTarget = new Date('May 1, 2027 08:30:00').getTime();
-
     const updateTimer = () => {
       const now = new Date().getTime();
       const diff = weddingTarget - now;
@@ -93,18 +85,14 @@ export default function App() {
     return () => clearInterval(timer);
   }, []);
 
-  // May 2027 Days (May 1, 2027 is Saturday -> 6 empty slots before 1)
   const mayDays = Array.from({ length: 31 }, (_, i) => i + 1);
 
   return (
     <div className="w-full max-w-[1140px] mx-auto bg-[#fffdf9] min-h-screen relative overflow-x-hidden shadow-sm">
-      {/* 1. SCROLL COVER PAGE */}
       <div
         onClick={() => setIsOpened(true)}
         className={`fixed inset-0 w-screen h-screen z-50 flex flex-col justify-center items-center p-6 text-center border-8 border-double border-[#c59b27]/35 transition-all duration-700 cursor-pointer ${
-          isOpened
-            ? 'opacity-0 pointer-events-none scale-105'
-            : 'opacity-100 scale-100'
+          isOpened ? 'opacity-0 pointer-events-none scale-105' : 'opacity-100 scale-100'
         }`}
         style={{
           background: 'radial-gradient(circle at center, #ffffff 0%, #f7ebd2 100%)',
@@ -117,7 +105,6 @@ export default function App() {
           စာလိပ်အားဖွင့်ရန်နှိပ်ပါ
         </div>
 
-        {/* Golden Scroll Icon */}
         <div
           title="Open Invitation"
           className="flex items-center rotate-[15deg] hover:scale-105 transition-transform duration-300 drop-shadow-[0_14px_18px_rgba(156,118,21,0.28)]"
@@ -127,8 +114,7 @@ export default function App() {
               key={stick}
               className="w-[18px] h-[160px] sm:h-[190px] rounded-[5px] relative mx-[2px]"
               style={{
-                background:
-                  'linear-gradient(90deg, #b88c24 0%, #f8e8a6 45%, #a37817 100%)',
+                background: 'linear-gradient(90deg, #b88c24 0%, #f8e8a6 45%, #a37817 100%)',
               }}
             >
               <div
@@ -148,7 +134,6 @@ export default function App() {
         </div>
       </div>
 
-      {/* SMOOTH AUTO INTRO STAGE 1: PAGE 1 (YOU ARE CORDIALLY INVITED) */}
       {isOpened && introStage === 1 && (
         <section
           onClick={() => setIntroStage(2)}
@@ -177,7 +162,6 @@ export default function App() {
         </section>
       )}
 
-      {/* SMOOTH AUTO INTRO STAGE 2: PAGE 2 (TO THE WEDDING OF) */}
       {isOpened && introStage === 2 && (
         <section
           onClick={() => setIntroStage(3)}
@@ -192,13 +176,13 @@ export default function App() {
               To The Wedding Of
             </div>
             <GoldDivider />
-            <div className="font-vibes text-4xl sm:text-6xl text-[#8e680e] leading-tight my-2">
+            <div className="font-lm-caps text-3xl sm:text-5xl text-[#8e680e] leading-tight my-2 font-semibold">
               Nyein Pyae Wa
             </div>
             <div className="font-cormorant italic text-2xl sm:text-3xl text-[#c59b27] font-semibold my-1">
               &amp;
             </div>
-            <div className="font-vibes text-4xl sm:text-6xl text-[#8e680e] leading-tight my-2">
+            <div className="font-lm-caps text-3xl sm:text-5xl text-[#8e680e] leading-tight my-2 font-semibold">
               Thiri Gaday Naing
             </div>
             <GoldDivider />
@@ -206,10 +190,8 @@ export default function App() {
         </section>
       )}
 
-      {/* MAIN INVITATION CONTENT STARTING FROM PAGE 3 */}
       {introStage >= 3 && (
         <main className="animate-page-in">
-          {/* PAGE 3: SAVE THE DATE & HEART CALENDAR */}
           <section
             className="min-h-[82vh] px-5 py-16 flex flex-col justify-center items-center text-center border-b border-[#f3e4bc]"
             style={{
@@ -223,7 +205,7 @@ export default function App() {
               1 . 5 . 2027
             </div>
             <div className="font-padauk text-lg sm:text-2xl font-bold text-[#8e680e] mb-7">
-              မြကေကေ၊ ပခုက္ကူ
+              မြကေကာ ပခုက္ကူ
             </div>
 
             <div className="w-full max-w-[440px] bg-white border-[1.5px] border-[#c59b27]/55 rounded-2xl p-6 shadow-[0_10px_26px_rgba(156,118,21,0.12)]">
@@ -240,7 +222,6 @@ export default function App() {
                   </div>
                 ))}
 
-                {/* Empty cells before Saturday May 1 */}
                 {Array.from({ length: 6 }).map((_, idx) => (
                   <div key={`empty-${idx}`} />
                 ))}
@@ -255,7 +236,7 @@ export default function App() {
                       <span className="absolute text-4xl text-[#d4af37]/30 drop-shadow-[0_0_2px_#8e680e] -z-10 animate-heartbeat">
                         ♥
                       </span>
-                      1
+                      {day}
                     </div>
                   ) : (
                     <div
@@ -270,11 +251,9 @@ export default function App() {
             </div>
           </section>
 
-          {/* PAGE 4: MAIN PHOTO (PHOTO 1) & COUPLE BIO */}
           <section className="bg-[#fbf5e8] px-5 py-16 border-b border-[#f3e4bc]">
             <div className="max-w-[900px] mx-auto">
-              {/* Main Photo 1 */}
-              <div className="w-full max-w-[780px] mx-auto mb-9 rounded-2xl overflow-hidden border-[3px] border-white shadow-[0_12px_30px_rgba(156,118,21,0.18)]">
+              <div className="w-full max-w-[780px] mx-auto mb-9 rounded-2xl overflow-hidden border-[3px] border-white shadow-[0_8px_24px_rgba(156,118,21,0.08)]">
                 <img
                   src={PHOTOS.mainPhoto1}
                   alt="Nyein Pyae Wa & Thiri Gaday Naing"
@@ -282,43 +261,59 @@ export default function App() {
                 />
               </div>
 
-              {/* Bio Details */}
               <div className="max-w-[820px] mx-auto bg-white border border-[#c59b27]/45 rounded-2xl px-5 py-8 sm:px-10 sm:py-11 font-padauk leading-[2.1] text-[15px] sm:text-[17px] text-[#362e26] text-center shadow-[0_8px_24px_rgba(156,118,21,0.08)]">
                 <div>
-                  မကွေးတိုင်းဒေသကြီး၊ ကျွန်းညိုမြို့နယ်၊ ညောင်တုန်းမြို့၊ တောင်ပိုင်း (၁) ရပ်ကွက်၊
+                  မကွေးတိုင်းဒေသကြီး၊
                   <br />
-                  ပုပ္ပါးလမ်းနေ ဦးချစ်လူ + (ဒေါ်လှစိန်) တို့၏မြေး၊
+                  ကျွန်းညိုမြို့နယ်၊
                   <br />
-                  ရွှေစိန်ကုန်းရွာနေ ဦးလှတင် + ဒေါ်ခင်ဦး တို့၏တူ၊
+                  ညောင်တုန်းမြို့တောင်ပိုင်း (၁) ရပ်ကွက်၊
                   <br />
-                  ကိုကျော်မျိုးနိုင် + မဖြူဖြူဝင်း၊ ညောင်တုန်းမြို့၊ ဗိုလ်ချုပ်လမ်းနေ
+                  ပုပ္ပါးလမ်းနေ ဦးချစ်လူ + (ဒေါ်လှစိန်) တို့၏ မြေး၊
                   <br />
-                  ကိုသန့်ဇင်၊ မနီလာဝင်း တို့၏ညီ/မောင်၊ ညောင်တုန်းမြို့၊ ဗိုလ်ချုပ်လမ်းနေ
+                  <span className="block h-2.5" />
+                  ရွှေစိန်ကုန်းရွာနေ ဦးလှတင် + ဒေါ်ခင်ဦး တို့၏ တူ၊
+                  <br />
+                  <span className="block h-2.5" />
+                  ကိုကျော်မျိုးနိုင် + မဖြူဖြူဝင်း၊
+                  <br />
+                  ညောင်တုန်းမြို့၊ ဗိုလ်ချုပ်လမ်းနေ
+                  <br />
+                  ကိုသန့်ဇင်၊ မနီလာဝင်း တို့၏ ညီ/မောင်၊
+                  <br />
+                  <span className="block h-2.5" />
+                  ညောင်တုန်းမြို့၊ ဗိုလ်ချုပ်လမ်းနေ
                   <div className="font-bold text-base sm:text-lg text-[#241d17] mt-2">
-                    ဦးညွန့်လှ + ဒေါ်တင်ရီ တို့၏သားငယ်
+                    ဦးညွန့်လှ + ဒေါ်တင်ရီ တို့၏ သားငယ်
                   </div>
-                  <div className="font-cinzel text-xl sm:text-2xl font-bold text-[#8e680e] tracking-[1.5px] mt-1.5 mb-3">
-                    Nyein Pyae Wa
+                  <div className="font-lm-caps text-xl sm:text-2xl font-bold text-[#8e680e] mt-1.5 mb-3">
+                    ငြိမ်းပြည့်ဝ
                   </div>
                 </div>
 
                 <div className="font-bold text-base text-[#8e680e] my-5">
-                  ✦ နှင့် ✦
+                  • နှင့် •
                 </div>
 
                 <div>
-                  ရန်ကုန်တိုင်းဒေသကြီး၊ မြောက်ဥက္ကလာပမြို့နယ်၊ ရွှေပေါက်ကံမြို့သစ်နေ
+                  ရန်ကုန်တိုင်းဒေသကြီး၊
                   <br />
-                  ဦးမင်းထင် + ဒေါ်လွန်းငယ် တို့၏မြေး၊
+                  မြောက်ဥက္ကလာပမြို့နယ်၊ ရွှေပေါက်ကံမြို့သစ်နေ
                   <br />
-                  ဒေါ်သန်းသန်းဌေး၊ ဒေါ်ခင်အေး၊ ဒေါ်လှလှသန်း တို့၏တူမ၊
+                  ဦးမင်းထင် + ဒေါ်လွန်းငယ် တို့၏ မြေး၊
                   <br />
-                  ကိုစန်းခိုင်ထွေး + မမာဌေး၊ ကိုနေလင်းထွဋ် + မသက်မာမွန် တို့၏ညီမ၊
-                  <div className="font-bold text-base sm:text-lg text-[#241d17] mt-2">
-                    ဦးပေါ်လှ + ဒေါ်ကြည်ဝင်း တို့၏သမီးငယ်
-                  </div>
-                  <div className="font-cinzel text-xl sm:text-2xl font-bold text-[#8e680e] tracking-[1.5px] mt-1.5 mb-3">
-                    Thiri Gaday Naing
+                  <span className="block h-2.5" />
+                  ဒေါ်သန်းသန်းဌေး၊ ဒေါ်ခင်အေး၊ ဒေါ်လှလှသန်း တို့၏ တူမ၊
+                  <br />
+                  <span className="block h-2.5" />
+                  ကိုစန်းခိုင်ထွေး + မမာဌေး၊
+                  <br />
+                  ကိုနေလင်းထွဋ် + မသက်မာမွန် တို့၏ ညီမ၊
+                  <br />
+                  <span className="block h-2.5" />
+                  ဦးပေါ်လှ + ဒေါ်ကြည်ဝင်း တို့၏ သမီးငယ်
+                  <div className="font-lm-caps text-xl sm:text-2xl font-bold text-[#8e680e] mt-1.5 mb-3">
+                    သီရိကုဋေနိုင်
                   </div>
                 </div>
 
@@ -328,7 +323,7 @@ export default function App() {
                     background: 'linear-gradient(180deg, #fcf8ee 0%, #f8edd4 100%)',
                   }}
                 >
-                  တို့၏ ရွှေရောင်လွှမ်းသော <strong>“မင်္ဂလာဧည့်ခံပွဲ”</strong> အခမ်းအနားသို့
+                  တို့၏ ရွှေရောင်လွှမ်းသော <strong>မင်္ဂလာဧည့်ခံပွဲ</strong> အခမ်းအနားသို့
                   <br />
                   ကြွရောက်ချီးမြှင့်ပေးပါရန်
                   <br />
@@ -342,14 +337,11 @@ export default function App() {
             </div>
           </section>
 
-          {/* PAGE 5: PHOTO 2 FULL CLEAR BACKGROUND + SOMETHING SPECIAL */}
-          <section className="min-h-[92vh] relative overflow-hidden px-6 py-16 flex flex-col justify-center items-center">
-            {/* Clear Full Background Image (Photo 2) */}
+          <section className="min-h-[92vh] relative overflow-hidden px-6 py-16 flex flex-col justify-center items-center text-center">
             <div
               className="absolute inset-0 bg-cover bg-center z-0"
-              style={{ backgroundImage: `url('${PHOTOS.bgPhoto2}')` }}
+              style={{ backgroundImage: `url(${PHOTOS.bgPhoto2})` }}
             />
-            {/* Subtle Light Veil so both photo & dark text remain super clear */}
             <div
               className="absolute inset-0 z-0"
               style={{
@@ -358,7 +350,6 @@ export default function App() {
               }}
             />
 
-            {/* Content directly over background photo */}
             <div className="relative z-10 w-full max-w-[540px] text-center">
               <div className="font-cinzel text-xs sm:text-sm tracking-[4px] text-[#3d2e17] font-bold uppercase drop-shadow-[0_1px_6px_rgba(255,255,255,0.95)]">
                 You Are Invited To
@@ -369,16 +360,13 @@ export default function App() {
               <div className="font-vibes text-6xl sm:text-7xl text-[#8e5b12] drop-shadow-[0_2px_10px_rgba(255,255,255,0.98)] leading-none -mt-1 mb-5">
                 Special
               </div>
-
               <p className="font-cormorant italic text-base sm:text-lg text-[#2c2218] font-semibold leading-relaxed mb-8 drop-shadow-[0_1px_8px_rgba(255,255,255,0.98)]">
                 Join us for a day filled with beautiful moments,
                 <br />
                 great company and unforgettable memories
               </p>
 
-              {/* Transparent Minimal Event Details (No White Box) */}
               <div className="text-left max-w-[390px] mx-auto flex flex-col gap-6">
-                {/* DATE */}
                 <div className="flex items-start gap-4">
                   <div className="w-10 h-10 rounded-xl border border-[#5a4632]/45 bg-white/30 backdrop-blur-[2px] flex items-center justify-center shrink-0 mt-0.5">
                     <Calendar className="w-5 h-5 text-[#3d2e17]" strokeWidth={1.6} />
@@ -393,7 +381,6 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* TIME */}
                 <div className="flex items-start gap-4">
                   <div className="w-10 h-10 rounded-full border border-[#5a4632]/45 bg-white/30 backdrop-blur-[2px] flex items-center justify-center shrink-0 mt-0.5">
                     <Clock className="w-5 h-5 text-[#3d2e17]" strokeWidth={1.6} />
@@ -408,9 +395,8 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* VENUE */}
                 <div className="flex items-start gap-4">
-                  <div className="w-10 h-10 rounded-full border border-[#5a4632]/45 bg-white/30 backdrop-blur-[2px] flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-10 h-10 rounded-xl border border-[#5a4632]/45 bg-white/30 backdrop-blur-[2px] flex items-center justify-center shrink-0 mt-0.5">
                     <MapPin className="w-5 h-5 text-[#3d2e17]" strokeWidth={1.6} />
                   </div>
                   <div className="drop-shadow-[0_1px_8px_rgba(255,255,255,0.98)]">
@@ -418,7 +404,7 @@ export default function App() {
                       VENUE
                     </div>
                     <div className="font-padauk text-base sm:text-lg font-bold text-[#1f1811] leading-snug mt-0.5">
-                      မြကေကေ၊ ပခုက္ကူ (Mya Kay Kay, Pakokku)
+                      မြကေကာ ပခုက္ကူ (Mya Kay Kay, Pakokku)
                     </div>
                   </div>
                 </div>
@@ -435,7 +421,6 @@ export default function App() {
             </div>
           </section>
 
-          {/* PAGE 6: WE ARE FAMILY IN + COUNTDOWN */}
           <section
             className="text-white px-5 py-16 text-center"
             style={{
@@ -455,7 +440,7 @@ export default function App() {
                 ].map((item) => (
                   <div
                     key={item.label}
-                    className="bg-white/10 border border-[#d4af37]/50 rounded-xl py-4 px-3.5 min-w-[74px] sm:min-w-[108px]"
+                    className="bg-white/10 border border-[#d4af37]/50 rounded-xl py-3.5 px-4 min-w-[74px] sm:min-w-[108px]"
                   >
                     <div className="font-cinzel text-2xl sm:text-4xl font-bold text-[#f6dc8e]">
                       {item.value}
@@ -469,14 +454,13 @@ export default function App() {
             </div>
           </section>
 
-          {/* PAGE 7: VENUE LOCATION GOOGLE MAP */}
           <section className="bg-[#fffdf9] px-5 py-16 text-center">
             <div className="max-w-[900px] mx-auto">
               <div className="font-cinzel text-xs sm:text-sm tracking-[4px] text-[#8e680e] font-semibold uppercase">
                 Venue Location
               </div>
               <h2 className="font-padauk text-2xl sm:text-3xl font-bold text-[#2e261f] mt-1.5">
-                မြကေကေ · ပခုက္ကူ
+                မြကေကာ · ပခုက္ကူ
               </h2>
               <GoldDivider />
 
@@ -488,23 +472,22 @@ export default function App() {
                   loading="lazy"
                 />
                 <a
-                  href="https://maps.app.goo.gl/fUkepctaUBQ5sPUi9"
+                  href="https://maps.app.goo.gl/fUkepctaUBQ5sPU19"
                   target="_blank"
                   rel="noopener noreferrer"
                   className="flex items-center justify-center gap-2 py-4 px-4 text-[#8e680e] font-bold text-sm tracking-wide border-t border-[#c59b27]/35 hover:opacity-90 transition-opacity"
                   style={{
-                    background: 'linear-gradient(135deg, #fdf8ec, #f7e8c3)',
+                    background: 'linear-gradient(135deg, #fdf8ec, #f7c8c3)',
                   }}
                 >
                   <MapPin className="w-4 h-4" />
-                  <span>Open Google Map (မြကေကေ၊ ပခုက္ကူ)</span>
+                  <span>Open Google Map (မြကေကာ ပခုက္ကူ)</span>
                   <ExternalLink className="w-4 h-4" />
                 </a>
               </div>
             </div>
           </section>
 
-          {/* PAGE 8: OUR MEMORIES (8 PRE-WEDDING PHOTOS) */}
           <section className="bg-[#fbf5e8] px-4 sm:px-7 pt-14 pb-20 border-t border-[#f3e4bc] text-center">
             <div className="max-w-[900px] mx-auto">
               <h2 className="font-cinzel text-2xl sm:text-4xl font-bold tracking-[3px] text-[#8e680e]">
@@ -532,7 +515,6 @@ export default function App() {
         </main>
       )}
 
-      {/* FULL-SCREEN PHOTO LIGHTBOX */}
       {selectedPhoto && (
         <div
           onClick={() => setSelectedPhoto(null)}
