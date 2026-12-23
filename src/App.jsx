@@ -65,16 +65,16 @@ export default function App() {
     return () => clearTimeout(timer);
   }, [envelopeState]);
 
-  // Auto-cycle Page 1 -> Page 2 -> Scrollable Page 3 (Calendar) & below
+  // Auto-cycle Page 1 (4s) -> Page 2 (4s) -> Scrollable Page 3 (Calendar) & below
   useEffect(() => {
     if (envelopeState !== 'opened') return;
 
     if (introStage === 'page1') {
-      const t = setTimeout(() => setIntroStage('page2'), 2550);
+      const t = setTimeout(() => setIntroStage('page2'), 4000);
       return () => clearTimeout(t);
     }
     if (introStage === 'page2') {
-      const t = setTimeout(() => setIntroStage('calendarReady'), 2550);
+      const t = setTimeout(() => setIntroStage('calendarReady'), 4000);
       return () => clearTimeout(t);
     }
   }, [envelopeState, introStage]);
@@ -364,6 +364,18 @@ export default function App() {
                   )
                 )}
               </div>
+            </div>
+
+            {/* Scroll Hint under Calendar */}
+            <div className="mt-8 flex flex-col items-center gap-2 select-none">
+              <div className="flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/90 border border-[#c59b27]/55 shadow-[0_6px_18px_rgba(156,118,21,0.12)]">
+                <span className="w-1.5 h-1.5 rotate-45 bg-[#c59b27]" />
+                <span className="font-padauk text-xs sm:text-sm font-bold text-[#7c5809]">
+                  အောက်သို့ဆွဲ၍ဖတ်ရှု့ပေးပါနော်
+                </span>
+                <span className="w-1.5 h-1.5 rotate-45 bg-[#c59b27]" />
+              </div>
+              <ChevronDown className="w-4 h-4 text-[#8e680e] animate-pulse-hint" />
             </div>
           </section>
 
