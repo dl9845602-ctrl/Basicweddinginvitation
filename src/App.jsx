@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Calendar, Clock, MapPin, ExternalLink, X, Sparkles } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { Calendar, Clock, MapPin, ExternalLink, X, Sparkles, ChevronDown } from 'lucide-react';
 
 import photo1 from '../photo1.jpg';
 import photo2 from '../photo2.jpg';
@@ -36,7 +36,11 @@ const GoldDivider = () => (
 export default function App() {
   // 'idle' | 'opening' | 'opened'
   const [envelopeState, setEnvelopeState] = useState('idle');
+  // 'page1' | 'page2' | 'calendarReady'
+  const [introStage, setIntroStage] = useState('page1');
   const [selectedPhoto, setSelectedPhoto] = useState(null);
+
+  const page3Ref = useRef(null);
 
   const [timeLeft, setTimeLeft] = useState({
     days: '00',
@@ -51,13 +55,36 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   };
 
+  // 3 seconds envelope reveal
   useEffect(() => {
     if (envelopeState !== 'opening') return;
     const timer = setTimeout(() => {
       setEnvelopeState('opened');
-    }, 1310);
+      setIntroStage('page1');
+    }, 3000);
     return () => clearTimeout(timer);
   }, [envelopeState]);
+
+  // Auto-cycle Page 1 -> Page 2 -> Scrollable Page 3 (Calendar) & below
+  useEffect(() => {
+    if (envelopeState !== 'opened') return;
+
+    if (introStage === 'page1') {
+      const t = setTimeout(() => setIntroStage('page2'), 2550);
+      return () => clearTimeout(t);
+    }
+    if (introStage === 'page2') {
+      const t = setTimeout(() => setIntroStage('calendarReady'), 2550);
+      return () => clearTimeout(t);
+    }
+  }, [envelopeState, introStage]);
+
+  const handleSkipToPage3 = () => {
+    setIntroStage('calendarReady');
+    setTimeout(() => {
+      page3Ref.current?.scrollIntoView({ behavior: 'smooth' });
+    }, 80);
+  };
 
   useEffect(() => {
     const weddingTarget = new Date('May 1, 2027 08:30:00').getTime();
@@ -88,28 +115,19 @@ export default function App() {
 
   return (
     <div className="w-full max-w-[1140px] mx-auto bg-[#fffdf9] min-h-screen relative overflow-x-hidden shadow-sm">
-      {/* 1. PREMIUM ENVELOPE COVER */}
+      {/* 1. PREMIUM ENVELOPE COVER (3s Reveal) */}
       {envelopeState !== 'opened' && (
         <div
           onClick={handleOpenEnvelope}
-          className={`fixed inset-0 w-screen h-screen z-50 flex flex-col justify-center items-center p-6 text-center cursor-pointer transition-opacity duration-500 ${
+          className={`fixed inset-0 w-screen h-screen z-50 flex flex-col justify-center items-center p-6 text-center cursor-pointer ${
             envelopeState === 'opening' ? 'pointer-events-none' : ''
           }`}
           style={{
             background: 'radial-gradient(circle at center, #ffffff 0%, #f6e7c9 100%)',
           }}
         >
-          {/* Ambient golden glow */}
           <div
-            className="absolute w-[340px] h-[340px] sm:w-[460px] sm:h-[460px] rounded-full blur-3xl pointer-events-none transition-transform duration-1000"
-            style={{
-              background: 'radial-gradient(circle, rgba(245,199,72,0.34) 0%, rgba(197,155,39,0) 70%)',
-              transform: envelopeState === 'opening' ? 'scale(1.45)' : 'scale(1)',
-            }}
-          />
-
-          <div
-            className={`relative z-10 flex flex-col items-center transition-all duration-500 ${
+            className={`relative z-10 flex flex-col items-center transition-all duration-700 ${
               envelopeState === 'opening' ? 'opacity-0 -translate-y-4' : 'opacity-100'
             }`}
           >
@@ -123,18 +141,16 @@ export default function App() {
             </div>
           </div>
 
-          {/* Envelope Card */}
           <div
             className={`relative w-[310px] sm:w-[390px] h-[205px] sm:h-[245px] rounded-2xl shadow-[0_24px_50px_rgba(142,104,14,0.25)] ${
               envelopeState === 'opening' ? 'animate-envelope-exit' : ''
             }`}
             style={{ perspective: '1100px' }}
           >
-            {/* Inner golden light burst when opened */}
             <div
-              className={`absolute inset-2 rounded-xl pointer-events-none transition-all duration-700 ${
+              className={`absolute inset-2 rounded-xl pointer-events-none transition-all duration-1000 ${
                 envelopeState === 'opening'
-                  ? 'opacity-100 scale-105 shadow-[0_0_65px_24px_rgba(249,224,138,0.85)]'
+                  ? 'opacity-100 scale-105 shadow-[0_0_75px_28px_rgba(249,224,138,0.9)]'
                   : 'opacity-0'
               }`}
               style={{
@@ -142,17 +158,13 @@ export default function App() {
               }}
             />
 
-            {/* Envelope Back */}
             <div
               className="absolute inset-0 rounded-2xl border border-[#c59b27]/70 overflow-hidden"
               style={{
                 background: 'linear-gradient(160deg, #fffaf0 0%, #f2dfb3 100%)',
               }}
             >
-              {/* Decorative inner gold border */}
               <div className="absolute inset-3 rounded-xl border border-[#c59b27]/35 pointer-events-none" />
-
-              {/* Center couple preview text */}
               <div className="relative z-10 h-full flex flex-col items-center justify-center pt-10 px-4">
                 <div className="font-cinzel text-[10px] tracking-[3px] text-[#8e680e] uppercase">
                   Wedding Invitation
@@ -163,7 +175,6 @@ export default function App() {
               </div>
             </div>
 
-            {/* Bottom / Side Pocket Folds */}
             <svg
               viewBox="0 0 400 250"
               preserveAspectRatio="none"
@@ -174,7 +185,6 @@ export default function App() {
               <polygon points="400,0 215,130 400,250" fill="#ebd49f" stroke="#c59b27" strokeWidth="1.2" />
             </svg>
 
-            {/* Top Flap (opens with 3D rotation) */}
             <svg
               viewBox="0 0 400 155"
               preserveAspectRatio="none"
@@ -197,22 +207,20 @@ export default function App() {
               </defs>
             </svg>
 
-            {/* Golden Light Sweep */}
             {envelopeState === 'opening' && (
               <div className="absolute inset-0 overflow-hidden rounded-2xl pointer-events-none z-30">
                 <div
                   className="w-1/2 h-full animate-envelope-shimmer"
                   style={{
                     background:
-                      'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,250,210,0.92) 50%, rgba(255,255,255,0) 100%)',
+                      'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,250,210,0.95) 50%, rgba(255,255,255,0) 100%)',
                   }}
                 />
               </div>
             )}
 
-            {/* Wax Seal */}
             <div
-              className={`absolute left-1/2 top-[56%] -translate-x-1/2 -translate-y-1/2 z-30 w-14 h-14 rounded-full flex items-center justify-center border-2 border-[#f8e6a8] shadow-[0_8px_18px_rgba(125,88,9,0.38)] transition-all duration-500 ${
+              className={`absolute left-1/2 top-[56%] -translate-x-1/2 -translate-y-1/2 z-30 w-14 h-14 rounded-full flex items-center justify-center border-2 border-[#f8e6a8] shadow-[0_8px_18px_rgba(125,88,9,0.38)] transition-all duration-700 ${
                 envelopeState === 'opening' ? 'scale-0 opacity-0' : 'scale-100 opacity-100'
               }`}
               style={{
@@ -222,7 +230,6 @@ export default function App() {
               <span className="font-vibes text-2xl text-[#fffdf6] leading-none">M&amp;H</span>
             </div>
 
-            {/* Subtle Sparkles */}
             <span className="animate-sparkle-float absolute -top-3 right-6 text-[#d4af37] text-lg pointer-events-none z-30">
               ✦
             </span>
@@ -236,61 +243,72 @@ export default function App() {
         </div>
       )}
 
-      {/* MAIN INVITATION CONTENT */}
-      {envelopeState !== 'idle' && (
-        <main className="animate-page-in">
-          {/* PAGE 1: INVITATION INTRO */}
-          <section
-            className="min-h-[88vh] px-5 py-16 flex flex-col justify-center items-center text-center border-b border-[#f3e4bc]"
-            style={{
-              background: 'radial-gradient(circle at top, #ffffff 0%, #faf1df 100%)',
-            }}
-          >
-            <div className="font-cinzel text-xs sm:text-sm tracking-[4px] text-[#8e680e] font-semibold uppercase">
-              Wedding Invitation
-            </div>
-            <GoldDivider />
-            <h1 className="font-cinzel text-2xl sm:text-4xl tracking-[5px] text-[#2e261f] font-semibold leading-relaxed my-2">
-              YOU ARE
-              <br />
-              CORDIALLY
-              <br />
-              INVITED
-            </h1>
-            <p className="font-padauk text-sm sm:text-lg text-[#8e680e] font-bold mt-2">
-              မင်္ဂလာဧည့်ခံပွဲသို့ ကြွရောက်ချီးမြှင့်ပေးပါရန် ရိုသေလေးစားစွာ ဖိတ်ကြားအပ်ပါသည်
-            </p>
-            <GoldDivider />
-          </section>
-
-          {/* PAGE 2: COUPLE NAMES */}
-          <section
-            className="min-h-[88vh] px-5 py-16 flex flex-col justify-center items-center text-center border-b border-[#f3e4bc]"
-            style={{
-              background: 'linear-gradient(180deg, #fffdf9 0%, #f9efe0 100%)',
-            }}
-          >
-            <div className="w-full max-w-[740px] border-[1.5px] border-[#c59b27]/55 bg-white/85 px-5 py-10 sm:px-11 sm:py-16 rounded-lg relative shadow-[0_12px_30px_rgba(156,118,21,0.08)]">
-              <div className="absolute inset-[7px] border border-[#c59b27]/30 pointer-events-none" />
+      {/* AUTO-CYCLE INTRO OVERLAY FOR PAGE 1 -> PAGE 2 */}
+      {envelopeState === 'opened' && introStage !== 'calendarReady' && (
+        <div
+          className="fixed inset-0 z-40 flex flex-col items-center justify-center px-5 text-center"
+          style={{
+            background: 'radial-gradient(circle at center, #ffffff 0%, #f8eed8 100%)',
+          }}
+        >
+          {introStage === 'page1' && (
+            <div key="stage-1" className="animate-stage-reveal max-w-[680px] w-full">
               <div className="font-cinzel text-xs sm:text-sm tracking-[4px] text-[#8e680e] font-semibold uppercase">
-                To The Wedding Of
+                Wedding Invitation
               </div>
               <GoldDivider />
-              <div className="font-noto-serif text-3xl sm:text-5xl text-[#8e680e] leading-tight my-2 font-semibold tracking-[1px]">
-                MIN HTET AUNG
-              </div>
-              <div className="font-cormorant italic text-2xl sm:text-3xl text-[#c59b27] font-semibold my-1">
-                &amp;
-              </div>
-              <div className="font-noto-serif text-3xl sm:text-5xl text-[#8e680e] leading-tight my-2 font-semibold tracking-[1px]">
-                HNIN YADANAR HLAING
-              </div>
+              <h1 className="font-cinzel text-2xl sm:text-4xl tracking-[5px] text-[#2e261f] font-semibold leading-relaxed my-2">
+                YOU ARE
+                <br />
+                CORDIALLY
+                <br />
+                INVITED
+              </h1>
+              <p className="font-padauk text-sm sm:text-lg text-[#8e680e] font-bold mt-2">
+                မင်္ဂလာဧည့်ခံပွဲသို့ ကြွရောက်ချီးမြှင့်ပေးပါရန် ရိုသေလေးစားစွာ ဖိတ်ကြားအပ်ပါသည်
+              </p>
               <GoldDivider />
             </div>
-          </section>
+          )}
 
+          {introStage === 'page2' && (
+            <div key="stage-2" className="animate-stage-reveal max-w-[740px] w-full">
+              <div className="border-[1.5px] border-[#c59b27]/55 bg-white/90 px-5 py-10 sm:px-11 sm:py-14 rounded-lg relative shadow-[0_12px_30px_rgba(156,118,21,0.12)]">
+                <div className="absolute inset-[7px] border border-[#c59b27]/30 pointer-events-none" />
+                <div className="font-cinzel text-xs sm:text-sm tracking-[4px] text-[#8e680e] font-semibold uppercase">
+                  To The Wedding Of
+                </div>
+                <GoldDivider />
+                <div className="font-noto-serif text-3xl sm:text-5xl text-[#8e680e] leading-tight my-2 font-semibold tracking-[1px]">
+                  MIN HTET AUNG
+                </div>
+                <div className="font-cormorant italic text-2xl sm:text-3xl text-[#c59b27] font-semibold my-1">
+                  &amp;
+                </div>
+                <div className="font-noto-serif text-3xl sm:text-5xl text-[#8e680e] leading-tight my-2 font-semibold tracking-[1px]">
+                  HNIN YADANAR HLAING
+                </div>
+                <GoldDivider />
+              </div>
+            </div>
+          )}
+
+          <button
+            onClick={handleSkipToPage3}
+            className="mt-8 inline-flex items-center gap-1.5 text-xs font-cinzel tracking-[2px] text-[#8e680e] underline underline-offset-4 cursor-pointer"
+          >
+            <span>Go to calendar</span>
+            <ChevronDown className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+
+      {/* SCROLLABLE MAIN CONTENT (Starts at Page 3 Calendar & continues) */}
+      {envelopeState === 'opened' && introStage === 'calendarReady' && (
+        <main className="animate-page-in">
           {/* PAGE 3: SAVE THE DATE & HEART CALENDAR */}
           <section
+            ref={page3Ref}
             className="min-h-[82vh] px-5 py-16 flex flex-col justify-center items-center text-center border-b border-[#f3e4bc]"
             style={{
               background: 'radial-gradient(circle at center, #ffffff 0%, #fbf4e6 100%)',
