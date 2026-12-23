@@ -115,7 +115,7 @@ export default function App() {
 
   return (
     <div className="w-full max-w-[1140px] mx-auto bg-[#fffdf9] min-h-screen relative overflow-x-hidden shadow-sm">
-      {/* 1. PREMIUM ENVELOPE COVER (3s Reveal) */}
+      {/* 1. REALISTIC STEP-BY-STEP ENVELOPE COVER (3s Reveal) */}
       {envelopeState !== 'opened' && (
         <div
           onClick={handleOpenEnvelope}
@@ -126,8 +126,9 @@ export default function App() {
             background: 'radial-gradient(circle at center, #ffffff 0%, #f6e7c9 100%)',
           }}
         >
+          {/* Hint text (fades cleanly on tap) */}
           <div
-            className={`relative z-10 flex flex-col items-center transition-all duration-700 ${
+            className={`relative z-10 flex flex-col items-center transition-all duration-500 ${
               envelopeState === 'opening' ? 'opacity-0 -translate-y-4' : 'opacity-100'
             }`}
           >
@@ -136,60 +137,74 @@ export default function App() {
               <span>Tap the envelope to open</span>
               <Sparkles className="w-4 h-4 text-[#c59b27]" />
             </div>
-            <div className="font-padauk text-sm sm:text-base text-[#665a4e] font-bold mb-8 animate-pulse-hint">
+            <div className="font-padauk text-sm sm:text-base text-[#665a4e] font-bold mb-10 animate-pulse-hint">
               စာအိတ်အားဖွင့်ရန်နှိပ်ပါ
             </div>
           </div>
 
+          {/* Envelope Assembly */}
           <div
-            className={`relative w-[310px] sm:w-[390px] h-[205px] sm:h-[245px] rounded-2xl shadow-[0_24px_50px_rgba(142,104,14,0.25)] ${
-              envelopeState === 'opening' ? 'animate-envelope-exit' : ''
+            className={`relative w-[310px] sm:w-[390px] h-[205px] sm:h-[245px] ${
+              envelopeState === 'opening' ? 'animate-envelope-drop-away' : ''
             }`}
-            style={{ perspective: '1100px' }}
           >
+            {/* Layer 1: Envelope Back */}
             <div
-              className={`absolute inset-2 rounded-xl pointer-events-none transition-all duration-1000 ${
-                envelopeState === 'opening'
-                  ? 'opacity-100 scale-105 shadow-[0_0_75px_28px_rgba(249,224,138,0.9)]'
-                  : 'opacity-0'
-              }`}
+              className="absolute inset-0 rounded-2xl border border-[#c59b27]/70 z-10"
               style={{
-                background: 'radial-gradient(circle, #fffef7 0%, #f7dfa0 65%, #dfb546 100%)',
+                background: 'linear-gradient(160deg, #fffaf0 0%, #ebd49f 100%)',
               }}
             />
 
+            {/* Layer 2: Inner Card (slides up & out after flap opens) */}
             <div
-              className="absolute inset-0 rounded-2xl border border-[#c59b27]/70 overflow-hidden"
+              className={`absolute inset-x-3 top-3 bottom-3 rounded-xl border border-[#c59b27]/80 shadow-[0_12px_30px_rgba(142,104,14,0.22)] flex flex-col items-center justify-center px-4 overflow-hidden ${
+                envelopeState === 'opening' ? 'z-20 animate-card-slide-out' : 'z-10 opacity-0'
+              }`}
               style={{
-                background: 'linear-gradient(160deg, #fffaf0 0%, #f2dfb3 100%)',
+                background: 'linear-gradient(180deg, #fffef9 0%, #f8edd2 100%)',
               }}
             >
-              <div className="absolute inset-3 rounded-xl border border-[#c59b27]/35 pointer-events-none" />
-              <div className="relative z-10 h-full flex flex-col items-center justify-center pt-10 px-4">
-                <div className="font-cinzel text-[10px] tracking-[3px] text-[#8e680e] uppercase">
-                  Wedding Invitation
-                </div>
-                <div className="font-noto-serif text-lg sm:text-xl font-bold text-[#4a371d] mt-1">
-                  MIN HTET AUNG &amp; HNIN YADANAR
-                </div>
+              <div className="font-cinzel text-[10px] tracking-[3px] text-[#8e680e] uppercase">
+                Wedding Invitation
               </div>
+              <div className="font-noto-serif text-base sm:text-xl font-bold text-[#4a371d] mt-1">
+                MIN HTET AUNG &amp; HNIN YADANAR
+              </div>
+              <div className="font-padauk text-xs text-[#8e680e] mt-1">
+                1 . 5 . 2027 · မြကေကာ ပခုက္ကူ
+              </div>
+
+              {envelopeState === 'opening' && (
+                <div className="absolute inset-0 pointer-events-none overflow-hidden">
+                  <div
+                    className="w-1/2 h-full animate-envelope-shimmer"
+                    style={{
+                      background:
+                        'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,252,220,0.95) 50%, rgba(255,255,255,0) 100%)',
+                    }}
+                  />
+                </div>
+              )}
             </div>
 
+            {/* Layer 3: Front Pocket (stays in front of card while sliding out) */}
             <svg
               viewBox="0 0 400 250"
               preserveAspectRatio="none"
-              className="absolute inset-0 w-full h-full rounded-2xl pointer-events-none z-10"
+              className="absolute inset-0 w-full h-full rounded-2xl pointer-events-none z-30"
             >
-              <polygon points="0,250 200,118 400,250" fill="#f7e9c6" stroke="#c59b27" strokeWidth="1.5" />
-              <polygon points="0,0 185,130 0,250" fill="#ebd49f" stroke="#c59b27" strokeWidth="1.2" />
-              <polygon points="400,0 215,130 400,250" fill="#ebd49f" stroke="#c59b27" strokeWidth="1.2" />
+              <polygon points="0,250 200,122 400,250" fill="#f7e9c6" stroke="#c59b27" strokeWidth="1.5" />
+              <polygon points="0,0 185,132 0,250" fill="#ebd49f" stroke="#c59b27" strokeWidth="1.2" />
+              <polygon points="400,0 215,132 400,250" fill="#ebd49f" stroke="#c59b27" strokeWidth="1.2" />
             </svg>
 
+            {/* Layer 4: Top Flap (flips open backward first, then drops behind pocket) */}
             <svg
               viewBox="0 0 400 155"
               preserveAspectRatio="none"
-              className={`absolute top-0 left-0 w-full h-[64%] pointer-events-none z-20 drop-shadow-[0_6px_12px_rgba(142,104,14,0.18)] ${
-                envelopeState === 'opening' ? 'animate-envelope-flap' : ''
+              className={`absolute top-0 left-0 w-full h-[64%] pointer-events-none drop-shadow-[0_6px_12px_rgba(142,104,14,0.18)] ${
+                envelopeState === 'opening' ? 'z-10 animate-flap-unfold' : 'z-40'
               }`}
             >
               <polygon
@@ -207,38 +222,19 @@ export default function App() {
               </defs>
             </svg>
 
-            {envelopeState === 'opening' && (
-              <div className="absolute inset-0 overflow-hidden rounded-2xl pointer-events-none z-30">
-                <div
-                  className="w-1/2 h-full animate-envelope-shimmer"
-                  style={{
-                    background:
-                      'linear-gradient(90deg, rgba(255,255,255,0) 0%, rgba(255,250,210,0.95) 50%, rgba(255,255,255,0) 100%)',
-                  }}
-                />
-              </div>
-            )}
-
+            {/* Layer 5: Wax Seal (breaks open first) */}
             <div
-              className={`absolute left-1/2 top-[56%] -translate-x-1/2 -translate-y-1/2 z-30 w-14 h-14 rounded-full flex items-center justify-center border-2 border-[#f8e6a8] shadow-[0_8px_18px_rgba(125,88,9,0.38)] transition-all duration-700 ${
-                envelopeState === 'opening' ? 'scale-0 opacity-0' : 'scale-100 opacity-100'
+              className={`absolute left-1/2 top-[56%] z-50 w-14 h-14 rounded-full flex items-center justify-center border-2 border-[#f8e6a8] shadow-[0_8px_18px_rgba(125,88,9,0.38)] ${
+                envelopeState === 'opening'
+                  ? 'animate-seal-break'
+                  : '-translate-x-1/2 -translate-y-1/2'
               }`}
               style={{
                 background: 'radial-gradient(circle at 30% 30%, #e5be54, #8e620a)',
               }}
             >
-              <span className="font-vibes text-2xl text-[#fffdf6] leading-none">M&amp;H</span>
+              <span className="font-vibes text-2xl text-[#fffdf6] leading-none">N&amp;T</span>
             </div>
-
-            <span className="animate-sparkle-float absolute -top-3 right-6 text-[#d4af37] text-lg pointer-events-none z-30">
-              ✦
-            </span>
-            <span
-              className="animate-sparkle-float absolute -bottom-3 left-8 text-[#c59b27] text-sm pointer-events-none z-30"
-              style={{ animationDelay: '0.8s' }}
-            >
-              ✦
-            </span>
           </div>
         </div>
       )}
